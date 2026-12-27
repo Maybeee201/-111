@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>韩语复习总站 · 发音/助词/书本选择题/翻译填空</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #f4f7f6;
+            color: #2c3e50;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .app-wrapper {
+            max-width: 1000px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            padding: 24px 28px 36px;
+        }
+        .global-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+            padding-bottom: 18px;
+            border-bottom: 3px solid #e9eef2;
+        }
+        .global-header h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #2b90d9;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .global-header h1 span {
+            font-size: 16px;
+            background: #eef7fd;
+            padding: 4px 12px;
+            border-radius: 30px;
+            color: #2b90d9;
+            font-weight: 500;
+        }
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #f0f4f9;
+            padding: 8px;
+            border-radius: 60px;
+        }
+        .nav-tab {
+            border: none;
+            background: transparent;
+            padding: 10px 22px;
+            border-radius: 60px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #4a5f73;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+        .nav-tab:hover { background: #dbe7f3; color: #1f5b8c; }
+        .nav-tab.active {
+            background: #2b90d9;
+            color: white;
+            box-shadow: 0 6px 12px rgba(43, 144, 217, 0.3);
+        }
+        .panel { display: none; animation: fade 0.25s ease; }
+        .panel.active { display: block; }
+        @keyframes fade {
+            from { opacity: 0.4; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 发音专用样式 */
+        .quiz-container { background: #fff; max-width: 680px; margin: 0 auto; padding: 10px 4px; }
+        .header-pron {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; border-bottom: 2px solid #eaeaea; padding-bottom: 15px;
+        }
+        .header-pron h2 { margin: 0; color: #2b90d9; font-size: 22px; }
+        .progress-pron { font-size: 14px; color: #777; font-weight: bold; }
+        .question-box-pron { text-align: center; margin: 30px 0 25px; }
+        .question-word-pron {
+            font-size: 42px; font-weight: bold; color: #111;
+            margin-bottom: 10px; letter-spacing: 2px;
+        }
+        .question-hint-pron { font-size: 15px; color: #888; }
+        .options-container-pron { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .option-btn-pron {
+            background-color: #f8f9fa; border: 2px solid #dee2e6; border-radius: 10px;
+            padding: 16px 12px; font-size: 19px; font-family: inherit; color: #333;
+            cursor: pointer; transition: all 0.2s ease; text-align: center; font-weight: 500;
+        }
+        .option-btn-pron:hover:not(:disabled) {
+            border-color: #2b90d9; background-color: #eef7fd; transform: translateY(-2px);
+        }
+        .option-btn-pron:disabled { cursor: default; }
+        .option-btn-pron.correct { background-color: #d4edda; border-color: #2ecc71; color: #155724; font-weight: bold; }
+        .option-btn-pron.wrong { background-color: #f8d7da; border-color: #e74c3c; color: #721c24; }
+        .feedback-pron {
+            text-align: center; min-height: 60px; font-size: 17px; font-weight: bold;
+            margin-bottom: 18px; line-height: 1.7;
+        }
+        .feedback-pron.correct-text { color: #2ecc71; }
+        .feedback-pron.wrong-text { color: #e74c3c; }
+        .meaning-box-pron {
+            display: inline-block; margin-top: 6px; padding: 4px 14px;
+            background-color: #eef7fd; border-radius: 20px; color: #2b90d9;
+            font-size: 16px; font-weight: 500;
+        }
+        .footer-pron { display: flex; justify-content: space-between; align-items: center; }
+        .score-display-pron { font-size: 16px; color: #555; font-weight: bold; }
+        .next-btn-pron {
+            background-color: #2b90d9; color: white; border: none;
+            padding: 12px 28px; font-size: 16px; border-radius: 30px;
+            cursor: pointer; font-weight: bold; transition: background 0.3s;
+        }
+        .next-btn-pron:hover { background-color: #1a73b8; }
+        .next-btn-pron:disabled { background-color: #cccccc; cursor: not-allowed; }
+        .restart-screen-pron { text-align: center; display: none; padding: 20px 0; }
+        .restart-screen-pron h3 { font-size: 26px; color: #2b90d9; }
+        .restart-screen-pron p { font-size: 18px; margin-bottom: 20px; }
+
+        /* 通用 */
+        .section-title {
+            font-size: 1.2em; font-weight: bold; color: #2980b9;
+            border-left: 4px solid #2980b9; padding-left: 14px;
+            margin: 28px 0 16px 0;
+        }
+        .bank-info {
+            background: #eef5ff; padding: 10px 18px; border-radius: 10px;
+            margin-bottom: 18px; font-weight: bold; color: #2c3e50;
+        }
+        .question-item {
+            margin-bottom: 22px; padding: 18px 20px; background: #fafafa;
+            border-radius: 12px; border-left: 5px solid #3498db;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .question-item p { margin: 0 0 12px; font-size: 16px; line-height: 1.7; }
+        .options-list label {
+            display: block; margin-bottom: 5px; cursor: pointer;
+            padding: 7px 12px; border-radius: 8px; transition: background 0.1s; font-size: 15px;
+        }
+        .options-list label:hover { background: #eef5ff; }
+        .options-list input { margin-right: 10px; }
+        .result-box {
+            margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+            display: none; font-size: 14px; line-height: 1.7;
+        }
+        .result-box.correct {
+            background: #e8f8f5; border-left: 4px solid #1abc9c; color: #117a65;
+        }
+        .result-box.wrong {
+            background: #fdedec; border-left: 4px solid #e74c3c; color: #922b21;
+        }
+        .trans-expl {
+            display: none; margin-top: 12px; padding: 12px 16px;
+            background: #f4f6f9; border-left: 4px solid #f39c12;
+            border-radius: 8px; font-size: 14px; line-height: 1.8;
+        }
+        .option-item.correct-answer { background: #d4efdf; font-weight: bold; }
+        .option-item.wrong-answer { background: #fadbd8; text-decoration: line-through; }
+        .btn-submit {
+            display: block; width: 100%; padding: 14px; font-size: 18px;
+            background: #3498db; color: #fff; border: none; border-radius: 40px;
+            cursor: pointer; margin-top: 28px; font-weight: bold;
+            transition: background 0.25s; font-family: inherit;
+        }
+        .btn-submit:hover { background: #2980b9; }
+        .score-area {
+            margin-top: 22px; padding: 16px; text-align: center;
+            font-size: 1.2em; border-radius: 12px; display: none;
+        }
+
+        /* 书本选择题 */
+        .book-question {
+            margin-bottom: 20px; padding: 16px; border-radius: 10px;
+            background: #f9fbfd; border: 1px solid #e1e8ed;
+        }
+        .book-q-text {
+            font-size: 1.1em; margin-bottom: 12px; font-weight: 500; line-height: 1.6;
+        }
+        .book-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 550px) { .book-options { grid-template-columns: 1fr; } }
+        .book-option {
+            padding: 10px 15px; background: white; border: 1px solid #dce4ec;
+            border-radius: 8px; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; user-select: none; font-size: 15px;
+        }
+        .book-option:hover { background: #ebf5fb; border-color: #3498db; }
+        .book-option input { margin-right: 10px; cursor: pointer; }
+        .book-option.selected { background: #d6eaf8; border-color: #2980b9; font-weight: bold; }
+        .book-option.correct { background: #d4edda; border-color: #28a745; color: #155724; font-weight: bold; }
+        .book-option.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; font-weight: bold; }
+        .book-option-label { font-weight: bold; margin-right: 8px; color: #2c3e50; }
+        .translation-box-book {
+            margin-top: 12px; padding: 10px 14px; background: #eef7fa;
+            border-left: 4px solid #3498db; border-radius: 8px;
+            font-size: 0.95em; color: #2c3e50; display: none; line-height: 1.6;
+        }
+        .translation-box-book.show { display: block; }
+        .translation-label-book { font-weight: bold; color: #2980b9; margin-right: 6px; }
+        .btn-reset-book {
+            display: block; width: 100%; padding: 12px; font-size: 1em;
+            background-color: #95a5a6; color: white; border: none; border-radius: 40px;
+            cursor: pointer; margin-top: 12px; transition: background 0.3s; font-family: inherit;
+        }
+        .btn-reset-book:hover { background-color: #7f8c8d; }
+
+        @media (max-width: 600px) {
+            .app-wrapper { padding: 16px; }
+            .global-header h1 { font-size: 22px; }
+            .nav-tab { padding: 8px 16px; font-size: 14px; }
+            .options-container-pron { grid-template-columns: 1fr; }
+            .question-word-pron { font-size: 36px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <div class="global-header">
+        <h1>🇰🇷 韩语复习总站 <span>发音·助词·书本·翻译</span></h1>
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-panel="panel-pron">🔊 发音</button>
+            <button class="nav-tab" data-panel="panel-particle">📌 助词</button>
+            <button class="nav-tab" data-panel="panel-book">📖 书本选择题</button>
+            <button class="nav-tab" data-panel="panel-trans">✍️ 翻译与填空</button>
+        </div>
+    </div>
+
+    <!-- 发音面板 -->
+    <div id="panel-pron" class="panel active">
+        <div class="quiz-container">
+            <div id="pron-quiz-section">
+                <div class="header-pron">
+                    <h2>发音</h2>
+                    <div class="progress-pron" id="pron-progress-text">1 / 32</div>
+                </div>
+                <div class="question-box-pron">
+                    <div class="question-word-pron" id="pron-question-word">오래간만이다</div>
+                    <div class="question-hint-pron">请选择正确的实际发音：</div>
+                </div>
+                <div class="options-container-pron" id="pron-options-container"></div>
+                <div class="feedback-pron" id="pron-feedback"></div>
+                <div class="footer-pron">
+                    <div class="score-display-pron">得分: <span id="pron-score-text">0</span></div>
+                    <button class="next-btn-pron" id="pron-next-btn" disabled>下一题</button>
+                </div>
+            </div>
+            <div class="restart-screen-pron" id="pron-restart-section">
+                <h3>练习完成！</h3>
+                <p>您的最终得分是：<span id="pron-final-score" style="font-weight:bold; color:#2ecc71;"></span> 分</p>
+                <p id="pron-final-evaluation"></p>
+                <button class="next-btn-pron" onclick="pronRestartQuiz()">重新开始</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 助词面板 -->
+    <div id="panel-particle" class="panel">
+        <div id="particle-form-container">
+            <form id="particleQuizForm"></form>
+            <button class="btn-submit" onclick="particleSubmitQuiz()">提交答案并查看翻译与解析</button>
+            <div id="particleScoreArea" class="score-area"></div>
+        </div>
+    </div>
+
+    <!-- 书本选择题面板 -->
+    <div id="panel-book" class="panel">
+        <div class="subtitle" style="text-align:center; color:#7f8c8d; margin-bottom:18px;">💡 选项顺序完全按原图；提交答案后每道题下方会显示对应的中文翻译</div>
+        <form id="bookQuizForm">
+            <div id="bookQuestionsContainer"></div>
+            <button type="button" class="btn-submit" onclick="bookCheckAnswers()">提交答案</button>
+            <button type="button" class="btn-reset-book" onclick="bookResetQuiz()">重置重做</button>
+        </form>
+        <div id="bookResultBox" class="score-area"></div>
+    </div>
+
+    <!-- 翻译与填空面板 -->
+    <div id="panel-trans" class="panel">
+        <div id="trans-form-container">
+            <form id="transQuizForm"></form>
+            <button class="btn-submit" onclick="transSubmitQuiz()">提交答案并查看翻译与解析</button>
+            <div id="transScoreArea" class="score-area"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 0. 标签切换
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            const panelId = this.dataset.panel;
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(panelId).classList.add('active');
+        });
+    });
+
+    // 1. 发音模块
+    const rawPronData = [
+        { word: "오래간만이다", correct: "[오래간마니다]", meaning: "好久不见" },
+        { word: "어떻게", correct: "[어떠케]", meaning: "怎么、如何" },
+        { word: "덕분에", correct: "[덕뿐네]", meaning: "多亏了、托…的福" },
+        { word: "지냅니다", correct: "[지냄니다]", meaning: "生活、过得（敬语）" },
+        { word: "십니까", correct: "[심니까]", meaning: "吗？（敬语疑问词尾）" },
+        { word: "십니다", correct: "[심니다]", meaning: "（敬语终结词尾）" },
+        { word: "합니다", correct: "[함니다]", meaning: "做（敬语）" },
+        { word: "앉으세요", correct: "[안즈세요]", meaning: "请坐" },
+        { word: "먹겠습니다", correct: "[먹껟씀니다]", meaning: "我要吃了/我会吃的" },
+        { word: "많이", correct: "[마니]", meaning: "多、很多" },
+        { word: "먹었습니다", correct: "[머걷씀니다]", meaning: "吃了（过去时敬语）" },
+        { word: "괜찮습니다", correct: "[괜찬씀니다]", meaning: "没关系、不要紧" },
+        { word: "첫날", correct: "[천날]", meaning: "第一天" },
+        { word: "부탁합니다", correct: "[부타캄니다]", meaning: "拜托了、麻烦您" },
+        { word: "입니까", correct: "[임니까]", meaning: "是…吗？" },
+        { word: "입니다", correct: "[임니다]", meaning: "是（敬语）" },
+        { word: "뵙겠습니다", correct: "[뵙껟씀니다]", meaning: "见到您很高兴/拜访（谦语）" },
+        { word: "문화", correct: "[무놔]", meaning: "文化" },
+        { word: "306호", correct: "[삼백육호 → 삼백유코]", meaning: "306号（房间）" },
+        { word: "같이", correct: "[가치]", meaning: "一起" },
+        { word: "좋아요", correct: "[조아요]", meaning: "好、喜欢" },
+        { word: "주의합시다", correct: "[주이합씨다]", meaning: "请注意/小心" },
+        { word: "젊으시네요", correct: "[절므시네요]", meaning: "真年轻啊" },
+        { word: "옆의", correct: "[여피 - 여페]", meaning: "旁边的" },
+        { word: "부럽네요", correct: "[부럼네요]", meaning: "真羡慕啊" },
+        { word: "은행원입니다", correct: "[으냉워님니다]", meaning: "是银行职员" },
+        { word: "친절합니다", correct: "[친절함니다]", meaning: "很亲切" },
+        { word: "무엇을", correct: "[무어슬]", meaning: "什么（宾格）" },
+        { word: "괜찮아요", correct: "[괜차나요]", meaning: "没关系（准敬语）" },
+        { word: "먹읍시다", correct: "[머급씨다]", meaning: "我们吃吧" },
+        { word: "맛이", correct: "[마시]", meaning: "味道（主格）" },
+        { word: "맵네요", correct: "[맴네요]", meaning: "真辣啊" },
+        { word: "맛있었어요", correct: "[마디써요 - 마시써요]", meaning: "很好吃（过去时）" }
+    ];
+    const allCorrectPronAnswers = rawPronData.map(item => item.correct);
+    let pronCurrentQuestions = [], pronCurrentIndex = 0, pronScore = 0;
+    function pronShuffle(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    function pronInitQuiz() {
+        const shuffledQuestions = pronShuffle(rawPronData);
+        pronCurrentQuestions = shuffledQuestions.map(q => {
+            const wrongPool = allCorrectPronAnswers.filter(ans => ans !== q.correct);
+            const selectedWrongs = pronShuffle(wrongPool).slice(0, 3);
+            const options = pronShuffle([q.correct, ...selectedWrongs]);
+            return { word: q.word, meaning: q.meaning, correct: q.correct, options };
+        });
+        pronCurrentIndex = 0; pronScore = 0;
+        document.getElementById('pron-score-text').innerText = pronScore;
+        document.getElementById('pron-restart-section').style.display = 'none';
+        document.getElementById('pron-quiz-section').style.display = 'block';
+        pronRenderQuestion();
+    }
+    function pronRenderQuestion() {
+        const currentQ = pronCurrentQuestions[pronCurrentIndex];
+        document.getElementById('pron-progress-text').innerText = `${pronCurrentIndex + 1} / ${pronCurrentQuestions.length}`;
+        document.getElementById('pron-question-word').innerText = currentQ.word;
+        const feedbackEl = document.getElementById('pron-feedback');
+        feedbackEl.innerHTML = ''; feedbackEl.className = 'feedback-pron';
+        const nextBtn = document.getElementById('pron-next-btn');
+        nextBtn.disabled = true;
+        nextBtn.innerText = (pronCurrentIndex === pronCurrentQuestions.length - 1) ? '查看结果' : '下一题';
+        const optionsContainer = document.getElementById('pron-options-container');
+        optionsContainer.innerHTML = '';
+        currentQ.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn-pron';
+            btn.innerText = opt;
+            btn.onclick = () => pronSelectOption(btn, opt, currentQ);
+            optionsContainer.appendChild(btn);
+        });
+    }
+    function pronSelectOption(selectedBtn, selectedText, currentQ) {
+        const allBtns = document.querySelectorAll('#pron-options-container .option-btn-pron');
+        allBtns.forEach(btn => btn.disabled = true);
+        const feedbackEl = document.getElementById('pron-feedback');
+        const correctText = currentQ.correct;
+        const meaningHtml = `<br><span class="meaning-box-pron">词义：${currentQ.meaning}</span>`;
+        if (selectedText === correctText) {
+            selectedBtn.classList.add('correct');
+            feedbackEl.innerHTML = `✅ 回答正确！${meaningHtml}`;
+            feedbackEl.classList.add('correct-text');
+            pronScore += 10;
+            document.getElementById('pron-score-text').innerText = pronScore;
+        } else {
+            selectedBtn.classList.add('wrong');
+            feedbackEl.innerHTML = `❌ 回答错误，正确发音是：${correctText}${meaningHtml}`;
+            feedbackEl.classList.add('wrong-text');
+            allBtns.forEach(btn => { if (btn.innerText === correctText) btn.classList.add('correct'); });
+        }
+        document.getElementById('pron-next-btn').disabled = false;
+    }
+    document.getElementById('pron-next-btn').onclick = () => {
+        pronCurrentIndex++;
+        if (pronCurrentIndex < pronCurrentQuestions.length) pronRenderQuestion();
+        else pronShowResults();
+    };
+    function pronShowResults() {
+        document.getElementById('pron-quiz-section').style.display = 'none';
+        const restartSection = document.getElementById('pron-restart-section');
+        restartSection.style.display = 'block';
+        const maxScore = pronCurrentQuestions.length * 10;
+        document.getElementById('pron-final-score').innerText = `${pronScore} / ${maxScore}`;
+        const evalText = document.getElementById('pron-final-evaluation');
+        if (pronScore === maxScore) evalText.innerText = "太棒了！您的韩语发音规则掌握得非常完美！🎉";
+        else if (pronScore >= maxScore * 0.8) evalText.innerText = "很不错！大部分发音变化都已经掌握了，继续加油！👍";
+        else evalText.innerText = "还需要多加练习哦，建议再复习一下教材的发音部分！💪";
+    }
+    function pronRestartQuiz() { pronInitQuiz(); }
+
+    // 2. 助词模块
+    const particleSections = [
+        { title: '图1：3. 请选择适当的单词填空。', bank: '보기: 덕분, 가세요, 건강, 오랜간만', questions: [
+            { id:1, q:'1) 부모님께서는 (    )하십니다.', options:['건강','덕분','가세요','오랜간만'], answer:'건강', trans:'父母很健康。', expl:'건강하십니다。' },
+            { id:2, q:'2) 헤럴드 씨, 안녕히 (    ).', options:['가세요','건강','덕분','오랜간만'], answer:'가세요', trans:'赫拉德，再见。', expl:'안녕히 가세요。' },
+            { id:3, q:'3) 메이야, 정말 (    ).', options:['오랜간만이다','오랜간만','가세요','덕분'], answer:'오랜간만이다', trans:'梅娅，真是好久不见。', expl:'严格按原图手写答案오랜간만이다。' },
+            { id:4, q:'4) (    )에 잘 지냅니다.', options:['덕분','가세요','건강','오랜간만'], answer:'덕분', trans:'托您的福过得很好。', expl:'덕분에。' }
+        ]},
+        { title: '图2：3. 请用适当的助词填空。', bank: '', questions: [
+            { id:5, q:'1) 저(    ) 일본 유학생입니다. 만나서 반갑습니다.', options:['는','은','이','가'], answer:'는', trans:'我是日本留学生。见到你很高兴。', expl:'저无收音接는。' },
+            { id:6, q:'2) 김지은(    ) 한국외국어대학교 학생입니다. 저(    ) 학과 선배입니다.', options:['은 / 는','는 / 은','이 / 가','은 / 이'], answer:'은 / 는', trans:'金智恩是韩国外大生。我是学科前辈。', expl:'김지은有收音接은；저无收音接는。' },
+            { id:7, q:'3) 저(    ) 마이클입니다. 미국 자매대학교의 교환학생입니다.', options:['는','은','이','가'], answer:'는', trans:'我是迈克尔。是美国姐妹大学的交换生。', expl:'저无收音接는。' },
+            { id:8, q:'4) 김진입니다. 한국 고려대학교(    ) 다닙니다.', options:['에','에서','로','를'], answer:'에', trans:'我是金珍。就读于高丽大学。', expl:'다니다前用에。' },
+            { id:9, q:'5) 중국은 아시아 나라입니다. 한국(    ) 아시아 나라입니다.', options:['도','은','는','만'], answer:'도', trans:'中国是亚洲国家。韩国也是。', expl:'도表“也”。' }
+        ]},
+        { title: '图3：3. 请用适当的助词填空。', bank: '', questions: [
+            { id:10, q:'1) 김지은 씨는 식당에 있습니다. 헤럴드(    ) 같이 식사합니다.', options:['와','과','에','도'], answer:'와', trans:'金智恩在食堂。和赫拉德一起吃饭。', expl:'헤럴드无收音接와。' },
+            { id:11, q:'2) 학생 회관은 저기(    ) 있어요. 저쪽(    ) 가요.', options:['에 / 으로','에서 / 로','에 / 로','으로 / 에'], answer:'에 / 으로', trans:'学生会馆在那边。往那边走。', expl:'있어요前用에；저쪽有收音接으로。' },
+            { id:12, q:'3) 김유진 씨는 지금 휴게실에 있어요. 양메이 씨(    ) 거기에 있어요.', options:['도','은','가','를'], answer:'도', trans:'金宥真现在在休息室。杨梅也在那里。', expl:'도表“也”。' },
+            { id:13, q:'4) 나는 학생입니다. 매일 학교(    ) 갑니다.', options:['에','에서','로','를'], answer:'에', trans:'我是学生。每天去学校。', expl:'按原图答案选에。' },
+            { id:14, q:'5) 여기는 강의실이 아니에요. 저기(    ) 강의실이에요.', options:['가','는','에','도'], answer:'가', trans:'这里不是教室。那里是教室。', expl:'저기无收音接가。' }
+        ]},
+        { title: '图4：3. 请用适当的助词填空。', bank: '', questions: [
+            { id:15, q:'1) 저는 한국문화(    ) 공부합니다. 김지은 씨는 한국어교육(    ) 공부합니다.', options:['를 / 을','을 / 를','에 / 에','가 / 가'], answer:'를 / 을', trans:'我学习韩国文化。金智恩学习韩国语教育。', expl:'한국문화无收音接를；한국어교육有收音接을。' },
+            { id:16, q:'2) 수업 후 양메이 씨는 도서관(    ) 공부합니다.', options:['에서','에','로','를'], answer:'에서', trans:'课后杨梅在图书馆学习。', expl:'动作场所공부하다用에서。' },
+            { id:17, q:'3) 선희는 지금 교실(    ) 갑니다. 9시부터 수업(    ) 있습니다.', options:['에(로) / 이','에서 / 가','에 / 가','로 / 이'], answer:'에(로) / 이', trans:'善姬现在去教室。9点起有课。', expl:'교실用에/로；수업有收音接이。' },
+            { id:18, q:'4) 유학생 기숙사는 대학교 근처(    ) 있습니다.', options:['에','에서','로','를'], answer:'에', trans:'留学生宿舍在大学附近。', expl:'存在句前用에。' },
+            { id:19, q:'5) 저는 오늘 오후 1시(    ) 한국어 수업이 있습니다.', options:['에','에서','부터','까지'], answer:'에', trans:'我今天下午1点有韩语课。', expl:'时间点后用에。' },
+            { id:20, q:'6) 저는 영어(    ) 한국어를 공부합니다.', options:['와','과','에','로'], answer:'와', trans:'我学习英语和韩语。', expl:'영어无收音接와。' }
+        ]},
+        { title: '图5：2. 请选择适当的单词填空。', bank: '보기: 누구, 고등학교, 제일, 저분, 사진', questions: [
+            { id:21, q:'1) 이것은 저의 가족(    )입니다.', options:['사진','누구','고등학교','저분'], answer:'사진', trans:'这是我家人的照片。', expl:'가족 사진全家福。' },
+            { id:22, q:'2) 우리 반에서 헤럴드의 키가 (    ) 큽니다.', options:['제일','사진','누구','저분'], answer:'제일', trans:'我们班赫拉德个子最高。', expl:'제일最。' },
+            { id:23, q:'3) 남동생은 올해 16살입니다. [原图此处无括号，已填：고등학교]에 다닙니다.', options:['고등학교','사진','누구','저분'], answer:'고등학교', trans:'弟弟今年16岁。上高中。', expl:'原图直接写고등학교에 다닙니다，此处按选择题形式取고등학교为正确项。' },
+            { id:24, q:'4) 이분은 저의 어머니가 아니에요. (    )이 저의 어머니예요.', options:['저분','누구','사진','제일'], answer:'저분', trans:'这位不是我妈妈。那位才是我妈妈。', expl:'저분那位（敬语）。' },
+            { id:25, q:'5) 가: 이것은 (    )의 책이에요? 나: 이것은 저의 책이에요.', options:['누구','저분','사진','제일'], answer:'누구', trans:'A:这是谁的书？B:这是我的书。', expl:'누구의谁的。' }
+        ]},
+        { title: '图6：3. 请用下列单词的适当形式填空。', bank: '보기: 시원하다, 어리다, 크다, 젊다, 친절하다', questions: [
+            { id:26, q:'1) 저의 어머니는 은행원입니다. 아주 (    )', options:['친절합니다','시원합니다','어립니다','젊습니다'], answer:'친절합니다', trans:'我妈妈是银行职员。非常亲切。', expl:'친절하다亲切。' },
+            { id:27, q:'2) 남동생은 저보다 키가 더 (    ).', options:['큽니다','어립니다','젊습니다','친절합니다'], answer:'큽니다', trans:'弟弟比我个子高。', expl:'크다高。' },
+            { id:28, q:'3) 양메이는 헤럴드보다 3살 (    ).', options:['어립니다','큽니다','젊습니다','시원합니다'], answer:'어립니다', trans:'杨梅比赫拉德小3岁。', expl:'어리다年幼。' },
+            { id:29, q:'4) 지난은 10월이 9월보다 (    )', options:['시원합니다','어립니다','큽니다','맵습니다'], answer:'시원합니다', trans:'10月比9月凉爽。', expl:'严格按原图“지난은”和手写答案시원합니다。' },
+            { id:30, q:'5) 우리 한국어 선생님은 올해 28살입니다. 아주 (    )', options:['젊습니다','어립니다','큽니다','친절합니다'], answer:'젊습니다', trans:'韩语老师今年28岁。非常年轻。', expl:'젊다年轻。' }
+        ]},
+        { title: '图7：2. 请选择适当的单词填空。', bank: '보기: 인기, 김치찌개, 병, 맛, 메뉴, 인분', questions: [
+            { id:31, q:'1) 저기요, 불고기 3(    ), 콜라 2(    ) 주세요.', options:['인분 / 병','병 / 인분','메뉴 / 맛','인기 / 병'], answer:'인분 / 병', trans:'请给3份烤肉、2瓶可乐。', expl:'인분份；병瓶。' },
+            { id:32, q:'2) 불고기가 요즘 (    )가 많습니다. 불고기를 먹어 봐요.', options:['인기','메뉴','맛','병'], answer:'인기', trans:'烤肉最近很受欢迎。', expl:'인기가 많다人气高。' },
+            { id:33, q:'3) 가: 무엇을 드시겠습니까? 나: 저는 (    )를 먹겠습니다.', options:['김치찌개','인분','병','인기'], answer:'김치찌개', trans:'B:我要吃泡菜汤。', expl:'김치찌개泡菜汤。' },
+            { id:34, q:'4) 가: 무엇을 드시겠습니까? 나: 저는 음식 (    )를 모릅니다. 뭐가 있습니까?', options:['메뉴','맛','인분','병'], answer:'메뉴', trans:'B:我不知道菜单。有什么？', expl:'메뉴菜单。' },
+            { id:35, q:'5) 가: 삼겹살 (    )이 어떻습니까? 나: 아주 맛있어요.', options:['맛','인기','메뉴','병'], answer:'맛', trans:'五花肉味道怎么样？很好吃。', expl:'맛味道。' }
+        ]},
+        { title: '图8：3. 请用下列单词的恰当形式填空。', bank: '보기: 맵다, 맛있다, 마시다, 먹다', questions: [
+            { id:36, q:'1) 이것은 불고기예요. (    ) 봐요.', options:['먹어','마셔','매워','맛있어'], answer:'먹어', trans:'这是烤肉。尝尝看。', expl:'먹어 보다尝尝。' },
+            { id:37, q:'2) 비빔밥과 김치찌개는 모두 (    ) 음식입니다.', options:['맛있는','매운','마시는','먹는'], answer:'맛있는', trans:'拌饭和泡菜汤都是好吃的食物。', expl:'按手写答案맛있는。' },
+            { id:38, q:'3) 저는 커피를 안 좋아합니다. 콜라를 (    ).', options:['마시겠습니다','먹겠습니다','맵겠습니다','맛있겠습니다'], answer:'마시겠습니다', trans:'我不喜欢咖啡。我要喝可乐。', expl:'콜라用마시다。' },
+            { id:39, q:'4) 한국 김치는 참 (    ). 양메이 씨는 김치를 아주 좋아합니다.', options:['매워요','맛있어요','마셔요','먹어요'], answer:'매워요', trans:'韩国泡菜很辣。杨梅很喜欢泡菜。', expl:'按手写答案매워요。' },
+            { id:40, q:'5) 이것은 냉면이에요. 냉면은 (    ) 음식이에요.', options:['맛있는','매운','마시는','먹는'], answer:'맛있는', trans:'这是冷面。冷面是好吃的食物。', expl:'맛있는修饰음식。' }
+        ]}
+    ];
+    function particleRenderQuiz() {
+        const form = document.getElementById('particleQuizForm');
+        let html = '';
+        particleSections.forEach(sec => {
+            html += `<h2 class="section-title">${sec.title}</h2>`;
+            if (sec.bank) html += `<div class="bank-info">${sec.bank}</div>`;
+            sec.questions.forEach(q => {
+                html += `<div class="question-item" id="particle-q${q.id}">
+                    <p><strong>${q.q}</strong></p>
+                    <div class="options-list">`;
+                q.options.forEach(opt => {
+                    html += `<label class="option-item"><input type="radio" name="particle-q${q.id}" value="${opt}"> ${opt}</label>`;
+                });
+                html += `</div>
+                    <div class="result-box" id="particle-res${q.id}"></div>
+                    <div class="trans-expl" id="particle-exp${q.id}">
+                        <strong>【正确选项】</strong>${q.answer}<br>
+                        <strong>【中文翻译】</strong>${q.trans}<br>
+                        <strong>【解析】</strong>${q.expl}
+                    </div>
+                </div>`;
+            });
+        });
+        form.innerHTML = html;
+    }
+    function particleSubmitQuiz() {
+        let score = 0;
+        const total = particleSections.reduce((sum, s) => sum + s.questions.length, 0);
+        particleSections.forEach(sec => {
+            sec.questions.forEach(q => {
+                const selected = document.querySelector(`input[name="particle-q${q.id}"]:checked`);
+                const resDiv = document.getElementById(`particle-res${q.id}`);
+                const expDiv = document.getElementById(`particle-exp${q.id}`);
+                const labels = document.querySelectorAll(`#particle-q${q.id} .option-item`);
+                labels.forEach(l => l.classList.remove('correct-answer','wrong-answer'));
+                const userAns = selected ? selected.value : null;
+                if (userAns === q.answer) {
+                    score++;
+                    resDiv.className = 'result-box correct';
+                    resDiv.innerHTML = '✅ 回答正确！';
+                } else {
+                    resDiv.className = 'result-box wrong';
+                    resDiv.innerHTML = `❌ 回答错误。你选了：${userAns || '未作答'}，正确答案：${q.answer}`;
+                }
+                resDiv.style.display = 'block';
+                labels.forEach(label => {
+                    const val = label.querySelector('input').value;
+                    if (val === q.answer) label.classList.add('correct-answer');
+                    if (userAns && val === userAns && userAns !== q.answer) label.classList.add('wrong-answer');
+                });
+                expDiv.style.display = 'block';
+            });
+        });
+        const scoreArea = document.getElementById('particleScoreArea');
+        scoreArea.className = 'score-area correct';
+        scoreArea.innerHTML = `🎯 得分：${score} / ${total}`;
+        scoreArea.style.display = 'block';
+        scoreArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // 3. 书本选择题模块（已修正重复选项）
+    const bookQuestionGroups = [
+        { title: "2. 请选择适当的单词填空（第一组）", questions: [
+            { text: "1) 오늘은 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 첫날입니다.", options: ["한국", "수업", "유학생", "선생님"], answer: "수업", translation: "今天是上课的第一天。" },
+            { text: "2) 저는 중국 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )입니다.", options: ["내일", "학교", "유학생", "방문"], answer: "유학생", translation: "我是中国留学生。" },
+            { text: "3) ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 뵙겠습니다. 양메이라고 합니다. 중국 산동대학교에 다닙니다.", options: ["처음", "정말", "어서", "많이"], answer: "처음", translation: "初次见面。我叫杨梅。就读于中国山东大学。" },
+            { text: "4) 만나서 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )습니다. 잘 부탁합니다.", options: ["괜찮", "반갑", "있", "묻"], answer: "반갑", translation: "见到你很高兴。请多关照。" },
+            { text: "5) 저는 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 한국외국어대학교 학생입니다.", options: ["지금", "내일", "요즘", "언제"], answer: "지금", translation: "我现在是韩国外国语大学的学生。" }
+        ]},
+        { title: "2. 请选择适当的单词填空（第二组）", questions: [
+            { text: "1) ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )는 강의실이 아니에요. 저기가 강의실이에요.", options: ["어디", "여기", "이쪽", "저쪽"], answer: "여기", translation: "这里不是教室。那里才是教室。" },
+            { text: "2) 양메이 씨는 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )에 가요. 영어 수업이 있어요.", options: ["식당", "교정", "교실", "기숙사"], answer: "교실", translation: "杨梅去教室。有英语课。" },
+            { text: "3) 저는 지금 수업이 있어요. ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 봐요.", options: ["많이", "처음", "이따", "어서"], answer: "이따", translation: "我现在有课。晚点再见吧。" },
+            { text: "4) 저는 한국 사람이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ). 저는 중국 사람이에요.", options: ["예요", "이에요", "아니예요", "아니에요"], answer: "아니에요", translation: "我不是韩国人。我是中国人。" },
+            { text: "5) 우리의 강의실은 306호예요. 305호가 아니에요. ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )합시다.", options: ["부탁", "주의", "식사", "감사"], answer: "부탁", translation: "我们的教室是306号。不是305号。请多关照（拜托了）。" }
+        ]},
+        { title: "2. 请选择适当的单词填空（第三组）", questions: [
+            { text: "1) 저는 이따 수업이 있어요. ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )이 없어요.", options: ["강의", "시간", "교실", "수업"], answer: "시간", translation: "我等会儿有课。没有时间。" },
+            { text: "2) 서울에서 부산까지 5시간쯤 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).", options: ["있어요", "시작해요", "걸려요", "없어요"], answer: "걸려요", translation: "从首尔到釜山大约需要5个小时。" },
+            { text: "3) 헤럴드는 오전 9시에 수업이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).", options: ["있어요", "시작해요", "가요", "입니다"], answer: "시작해요", translation: "哈罗德上午9点开始上课。" },
+            { text: "4) 양메이는 저녁에 한국어 2시간, 영어 1시간, ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 3시간을 공부합니다.", options: ["몇", "모두", "쯤", "많이"], answer: "모두", translation: "杨梅晚上学韩语2小时、英语1小时，一共学习3小时。" },
+            { text: "5) 저는 오전부터 오후까지 수업이 있어요. 많이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).", options: ["힘들어요", "걸려요", "시작해요", "가요"], answer: "힘들어요", translation: "我从上午到下午都有课。很累。" }
+        ]}
+    ];
+    const bookCircleNums = ["①", "②", "③", "④"];
+    let bookCurrentQuestions = [];
+    function bookRenderQuiz() {
+        const container = document.getElementById('bookQuestionsContainer');
+        container.innerHTML = '';
+        bookCurrentQuestions = [];
+        let qIndex = 0;
+        bookQuestionGroups.forEach((group, gIdx) => {
+            const sectionTitle = document.createElement('div');
+            sectionTitle.className = 'section-title';
+            sectionTitle.textContent = group.title;
+            container.appendChild(sectionTitle);
+            group.questions.forEach((q) => {
+                qIndex++;
+                const questionId = `book_${gIdx}_${qIndex}`;
+                const qDiv = document.createElement('div');
+                qDiv.className = 'book-question';
+                const qText = document.createElement('div');
+                qText.className = 'book-q-text';
+                qText.innerHTML = q.text;
+                qDiv.appendChild(qText);
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'book-options';
+                q.options.forEach((optText, optIdx) => {
+                    const label = document.createElement('label');
+                    label.className = 'book-option';
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = questionId;
+                    radio.value = optText;
+                    const labelSpan = document.createElement('span');
+                    labelSpan.className = 'book-option-label';
+                    labelSpan.textContent = bookCircleNums[optIdx];
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = optText;
+                    label.appendChild(radio);
+                    label.appendChild(labelSpan);
+                    label.appendChild(textSpan);
+                    radio.addEventListener('change', function() {
+                        optionsDiv.querySelectorAll('.book-option').forEach(o => o.classList.remove('selected'));
+                        label.classList.add('selected');
+                    });
+                    optionsDiv.appendChild(label);
+                });
+                qDiv.appendChild(optionsDiv);
+                const transDiv = document.createElement('div');
+                transDiv.className = 'translation-box-book';
+                transDiv.innerHTML = `<span class="translation-label-book">中文意思：</span>${q.translation}`;
+                qDiv.appendChild(transDiv);
+                container.appendChild(qDiv);
+                bookCurrentQuestions.push({ element: qDiv, answerText: q.answer, transElement: transDiv });
+            });
+        });
+        document.getElementById('bookResultBox').style.display = 'none';
+    }
+    function bookCheckAnswers() {
+        let score = 0;
+        let total = bookCurrentQuestions.length;
+        let allAnswered = true;
+        bookCurrentQuestions.forEach((item) => {
+            const qDiv = item.element;
+            const selected = qDiv.querySelector('input:checked');
+            const correctAnswer = item.answerText;
+            qDiv.querySelectorAll('.book-option').forEach(opt => opt.classList.remove('correct', 'wrong'));
+            item.transElement.classList.add('show');
+            if (!selected) { allAnswered = false; return; }
+            const selectedOption = selected.closest('.book-option');
+            if (selected.value === correctAnswer) {
+                score++;
+                selectedOption.classList.add('correct');
+            } else {
+                selectedOption.classList.add('wrong');
+                qDiv.querySelectorAll('input').forEach(inp => {
+                    if (inp.value === correctAnswer) inp.closest('.book-option').classList.add('correct');
+                });
+            }
+        });
+        if (!allAnswered) alert("请先完成所有题目！");
+        const resultBox = document.getElementById('bookResultBox');
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `您答对了 <span style="font-weight:bold;color:#2980b9;">${score}</span> / ${total} 题！`;
+        resultBox.style.backgroundColor = score === total ? '#d4edda' : '#fff3cd';
+        resultBox.style.color = score === total ? '#155724' : '#856404';
+        resultBox.style.border = score === total ? '1px solid #c3e6cb' : '1px solid #ffeeba';
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function bookResetQuiz() { bookRenderQuiz(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    // 4. 翻译与填空模块
+    const transSections = [
+        { title: '一、请完成下列对话。', questions: [
+            { id:1, q:'1) 가: 선생님, 안녕히 가세요.\n    나: ____________________.', options:['그래, 잘 가.','안녕히 계세요.','잘 지냅니다.','만나서 반갑습니다.'], answer:'그래, 잘 가.', trans:'A: 老师，请慢走。 B: 好，走好。', expl:'按原图答案：그래, 잘 가.' },
+            { id:2, q:'2) 가: 메이야, 정말 오래간만이다.\n    나: ____________________.', options:['그래, 정말 오래간만이다.','오랜간만이에요.','네, 반갑습니다.','잘 지내세요?'], answer:'그래, 정말 오래간만이다.', trans:'A: 梅娅，真是好久不见。 B: 是啊，真是好久不见。', expl:'按原图答案：그래, 정말 오래간만이다.' },
+            { id:3, q:'3) 가: ____________________?\n    나: 잘 지냅니다.', options:['요즘 어떻게 지내세요?','어디에 갑니까?','무엇을 먹습니까?','누구입니까?'], answer:'요즘 어떻게 지내세요?', trans:'A: 最近过得怎么样？ B: 过得很好。', expl:'按原图答案：요즘 어떻게 지내세요?' },
+            { id:4, q:'4) 가: 주말을 잘 보내세요.\n    나: ____________________.', options:['네, 주말 잘 보내세요','안녕히 가세요','잘 지냅니다','반갑습니다'], answer:'네, 주말 잘 보내세요', trans:'A: 祝周末愉快。 B: 嗯，也祝你周末愉快。', expl:'按原图答案：네, 주말 잘 보내세요' }
+        ]},
+        { title: '二、请把下列句子翻译成韩国语。', questions: [
+            { id:5, q:'1) 好久不见，你过得怎么样？', options:['오래간만이에요. 요즘 어떻게 지내세요?','오랜간만이다. 잘 지냅니다.','안녕하세요. 주말 잘 보내세요.','처음 뵙겠습니다. 반갑습니다.'], answer:'오래간만이에요. 요즘 어떻게 지내세요?', trans:'好久不见，你过得怎么样？', expl:'按原图答案：오래간만이에요. 요즘 어떻게 지내세요?' },
+            { id:6, q:'2) 祝你周末愉快。', options:['주말 잘 보내세요.','주말을 잘 보냅니다.','주말에 만납시다.','주말이 좋습니다.'], answer:'주말 잘 보내세요.', trans:'祝你周末愉快。', expl:'按原图答案：주말 잘 보내세요.' },
+            { id:7, q:'3) 您好！请坐在这儿。', options:['안녕하세요! 여기 앉으세요.','안녕히 가세요! 저기 앉으세요.','안녕하세요! 여기 있습니다.','고맙습니다! 여기 앉으세요.'], answer:'안녕하세요! 여기 앉으세요.', trans:'您好！请坐在这儿。', expl:'原图此题为空白，按题意补全为常用表达：안녕하세요! 여기 앉으세요.' },
+            { id:8, q:'4) 老师，请慢走。', options:['선생님, 안녕히 가세요.','선생님, 안녕히 계세요.','선생님, 잘 지내세요.','선생님, 반갑습니다.'], answer:'선생님, 안녕히 가세요.', trans:'老师，请慢走。', expl:'按原图答案：선생님, 안녕히 가세요.' },
+            { id:9, q:'5) 杨梅，明天见！', options:['양메이 씨, 내일 만나요!','양메이 씨, 어제 만나요!','양메이 씨, 안녕히 계세요!','양메이 씨, 잘 지내세요!'], answer:'양메이 씨, 내일 만나요!', trans:'杨梅，明天见！', expl:'原图此题为空白，按题意补全为：양메이 씨, 내일 만나요!' },
+            { id:10, q:'（图4）1) 我是中国留学生，迈克尔是美国留学生。', options:['저는 중국 유학생입니다. 마이클은 미국 유학생입니다.','저는 미국 유학생입니다. 마이클은 중국 유학생입니다.','저는 중국 학생입니다. 마이클은 미국 학생입니다.','저는 중국 유학생입니다. 마이클은 미국 학생입니다.'], answer:'저는 중국 유학생입니다. 마이클은 미국 유학생입니다.', trans:'我是中国留学生，迈克尔是美国留学生。', expl:'原图未填，按题意：저는 중국 유학생입니다. 마이클은 미국 유학생입니다.' },
+            { id:11, q:'（图4）2) 海勒得是澳大利亚悉尼大学的交换生。', options:['헤럴드는 호주 시드니대학교의 교환학생입니다.','헤럴드는 호주 시드니대학교 학생입니다.','헤럴드는 미국 시드니대학교의 교환학생입니다.','헤럴드는 호주 시드니대학교의 유학생입니다.'], answer:'헤럴드는 호주 시드니대학교의 교환학생입니다.', trans:'海勒得是澳大利亚悉尼大学的交换生。', expl:'原图未填，按题意：헤럴드는 호주 시드니대학교의 교환학생입니다.' },
+            { id:12, q:'（图4）3) 我是金知恩，认识你很高兴。', options:['저는 김지은입니다. 만나서 반갑습니다.','저는 김지은입니다. 안녕히 가세요.','저는 김지은입니다. 잘 지냅니다.','저는 김지은입니다. 내일 만나요.'], answer:'저는 김지은입니다. 만나서 반갑습니다.', trans:'我是金知恩，认识你很高兴。', expl:'按原图答案：저는 김지은입니다. 만나서 반갑습니다.' },
+            { id:13, q:'（图4）4) 我在韩国外国语大学上学。初次见面，请多多关照。', options:['저는 한국 외국어대학교에 다닙니다. 처음 뵙겠습니다. 잘 부탁합니다','저는 한국 외국어대학교에 다닙니다. 만나서 반갑습니다.','저는 한국 대학교에 다닙니다. 처음 뵙겠습니다. 잘 부탁합니다','저는 한국 외국어대학교에 갑니다. 처음 뵙겠습니다. 잘 부탁합니다'], answer:'저는 한국 외국어대학교에 다닙니다. 처음 뵙겠습니다. 잘 부탁합니다', trans:'我在韩国外国语大学上学。初次见面，请多多关照。', expl:'按原图答案：저는 한국 외국어대학교에 다닙니다. 처음 뵙겠습니다. 잘 부탁합니다' },
+            { id:14, q:'（图4）5) 我叫杨梅，是中国山东大学的学生。', options:['저는 양메이입니다. 중국 산동대학교 학생입니다.','저는 양메이입니다. 중국 산동대학교에 다닙니다.','저는 양메이입니다. 중국 대학교 학생입니다.','저는 양메이입니다. 한국 산동대학교 학생입니다.'], answer:'저는 양메이입니다. 중국 산동대학교 학생입니다.', trans:'我叫杨梅，是中国山东大学的学生。', expl:'按原图答案：저는 양메이입니다. 중국 산동대학교 학생입니다.' },
+            { id:15, q:'（图6）1) 这里不是学生休息室，那里是学生休息室。', options:['여기는 학생 휴게실이 아닙니다. 저기는 학생 휴게실입니다.','여기는 학생 휴게실입니다. 저기는 학생 휴게실이 아닙니다.','여기는 교실이 아닙니다. 저기는 학생 휴게실입니다.','여기는 학생 휴게실이 아닙니다. 저기는 교실입니다.'], answer:'여기는 학생 휴게실이 아닙니다. 저기는 학생 휴게실입니다.', trans:'这里不是学生休息室，那里是学生休息室。', expl:'原图未填，按题意：여기는 학생 휴게실이 아닙니다. 저기는 학생 휴게실입니다.' },
+            { id:16, q:'（图6）2) 图书馆在这边，留学生宿舍在那边。', options:['도서관은 이쪽에 있고 유학생 기숙사는 저쪽에 있습니다.','도서관은 저쪽에 있고 유학생 기숙사는 이쪽에 있습니다.','도서관은 이쪽에 있고 기숙사는 저쪽에 있습니다.','도서관은 여기에 있고 유학생 기숙사는 거기에 있습니다.'], answer:'도서관은 이쪽에 있고 유학생 기숙사는 저쪽에 있습니다.', trans:'图书馆在这边，留学生宿舍在那边。', expl:'原图未填，按题意：도서관은 이쪽에 있고 유학생 기숙사는 저쪽에 있습니다.' },
+            { id:17, q:'（图6）3) 我现在去教室，一会儿见。', options:['저는 지금 교실에 가요. 이따 봐요.','저는 지금 교실에 있어요. 이따 봐요.','저는 지금 교실에 가요. 내일 봐요.','저는 지금 도서관에 가요. 이따 봐요.'], answer:'저는 지금 교실에 가요. 이따 봐요.', trans:'我现在去教室，一会儿见。', expl:'按原图答案：저는 지금 교실에 가요. 이따 봐요.' },
+            { id:18, q:'（图6）4) 杨梅和韩国朋友一起吃饭。', options:['양메이 씨는 한국 친구와 같이 식사합니다.','양메이 씨는 한국 친구와 같이 공부합니다.','양메이 씨는 중국 친구와 같이 식사합니다.','양메이 씨는 한국 친구가 같이 식사합니다.'], answer:'양메이 씨는 한국 친구와 같이 식사합니다.', trans:'杨梅和韩国朋友一起吃饭。', expl:'按原图答案：양메이 씨는 한국 친구와 같이 식사합니다.' },
+            { id:19, q:'（图6）5) 今天有韩国语教育课，教室是新楼201号。', options:['오늘은 한국어교육 수업이 있습니다. 교실은 신관 201호입니다.','오늘은 한국어 수업이 있습니다. 교실은 신관 201호입니다.','오늘은 한국어교육 수업이 있습니다. 교실은 구관 201호입니다.','오늘은 한국어교육 수업이 없습니다. 교실은 신관 201호입니다.'], answer:'오늘은 한국어교육 수업이 있습니다. 교실은 신관 201호입니다.', trans:'今天有韩国语教育课，教室是新楼201号。', expl:'按原图答案：오늘은 한국어교육 수업이 있습니다. 교실은 신관 201호입니다.' },
+            { id:20, q:'（图8）1) 我家在水原，到首尔需要1个小时。', options:['제 고향은 수원입니다. 서울까지 1시간 걸립니다.','제 집은 서울입니다. 수원까지 1시간 걸립니다.','제 고향은 수원입니다. 서울에서 1시간 걸립니다.','제 집은 수원입니다. 서울까지 2시간 걸립니다.'], answer:'제 고향은 수원입니다. 서울까지 1시간 걸립니다.', trans:'我家在水原，到首尔需要1个小时。', expl:'原图未填，按题意：제 고향은 수원입니다. 서울까지 1시간 걸립니다.' },
+            { id:21, q:'（图8）2) 韩国语课从上午9点到12点，一共3个小时。', options:['한국어 수업은 오전 9시부터 12시까지, 모두 3시간입니다','한국어 수업은 오후 9시부터 12시까지, 모두 3시간입니다','한국어 수업은 오전 9시부터 12시까지, 모두 2시간입니다','한국어 수업은 오전 10시부터 12시까지, 모두 3시간입니다'], answer:'한국어 수업은 오전 9시부터 12시까지, 모두 3시간입니다', trans:'韩国语课从上午9点到12点，一共3个小时。', expl:'按原图答案：한국어 수업은 오전 9시부터 12시까지, 모두 3시간입니다' },
+            { id:22, q:'（图8）3) 杨梅早晨8点去学校，韩国语课从9点开始。', options:['양메이는 아침 8시에 학교에 갑니다. 한국어 수업은 9시부터 시작합니다.','양메이는 아침 9시에 학교에 갑니다. 한국어 수업은 8시부터 시작합니다.','양메이는 아침 8시에 학교에 갑니다. 한국어 수업은 9시에 끝납니다.','양메이는 오전 8시에 학교에 갑니다. 한국어 수업은 8시부터 시작합니다.'], answer:'양메이는 아침 8시에 학교에 갑니다. 한국어 수업은 9시부터 시작합니다.', trans:'杨梅早晨8点去学校，韩国语课从9点开始。', expl:'原图未填，按题意：양메이는 아침 8시에 학교에 갑니다. 한국어 수업은 9시부터 시작합니다.' },
+            { id:23, q:'（图8）4) 金知恩有很多韩国朋友，但没有中国朋友。', options:['김지은 씨는 한국 친구가 많이 있습니다. 그렇지만 중국 친구는 없습니다.','김지은 씨는 한국 친구가 많이 있습니다. 그렇지만 중국 친구는 있습니다.','김지은 씨는 중국 친구가 많이 있습니다. 그렇지만 한국 친구는 없습니다.','김지은 씨는 한국 친구가 적습니다. 그렇지만 중국 친구는 없습니다.'], answer:'김지은 씨는 한국 친구가 많이 있습니다. 그렇지만 중국 친구는 없습니다.', trans:'金知恩有很多韩国朋友，但没有中国朋友。', expl:'按原图答案：김지은 씨는 한국 친구가 많이 있습니다. 그렇지만 중국 친구는 없습니다.' },
+            { id:24, q:'（图8）5) 中午我和朋友在学校餐厅一起吃饭。', options:['점심에 저와 친구는 학교 식당에서 같이 식사합니다.','저녁에 저와 친구는 학교 식당에서 같이 식사합니다.','점심에 저와 친구는 학교 교실에서 같이 식사합니다.','점심에 저와 친구는 집에서 같이 식사합니다.'], answer:'점심에 저와 친구는 학교 식당에서 같이 식사합니다.', trans:'中午我和朋友在学校餐厅一起吃饭。', expl:'按原图答案：점심에 저와 친구는 학교 식당에서 같이 식사합니다.' },
+            { id:25, q:'（图9）1) 这位是我的韩国语老师。她是韩国人。她非常和蔼。', options:['이분은 제 한국어 선생님입니다. 한국 사람입니다. 아주 친절하십니다.','이분은 제 한국어 선생님입니다. 중국 사람입니다. 아주 친절하십니다.','이분은 제 영어 선생님입니다. 한국 사람입니다. 아주 친절하십니다.','이분은 제 한국어 선생님입니다. 한국 사람입니다. 아주 젊습니다.'], answer:'이분은 제 한국어 선생님입니다. 한국 사람입니다. 아주 친절하십니다.', trans:'这位是我的韩国语老师。她是韩国人。她非常和蔼。', expl:'原图未填，按题意：이분은 제 한국어 선생님입니다. 한국 사람입니다. 아주 친절하십니다.' },
+            { id:26, q:'（图9）2) 我的爸爸和妈妈都是英语老师。', options:['저의 아버지와 어머니는 모두 영어 선생님입니다.','저의 아버지와 어머니는 모두 한국어 선생님입니다.','저의 아버지와 어머니는 모두 영어 학생입니다.','저의 아버지와 어머니는 영어 선생님이 아닙니다.'], answer:'저의 아버지와 어머니는 모두 영어 선생님입니다.', trans:'我的爸爸和妈妈都是英语老师。', expl:'按原图答案：저의 아버지와 어머니는 모두 영어 선생님입니다.' },
+            { id:27, q:'（图9）3) 杨梅今年18岁，在我们班年纪最小。', options:['양메이는 올해 18살입니다. 우리반에서 제일 어립니다.','양메이는 올해 18살입니다. 우리반에서 제일 큽니다.','양메이는 올해 20살입니다. 우리반에서 제일 어립니다.','양메이는 올해 18살입니다. 우리반에서 제일 젊습니다.'], answer:'양메이는 올해 18살입니다. 우리반에서 제일 어립니다.', trans:'杨梅今年18岁，在我们班年纪最小。', expl:'按原图答案：양메이는 올해 18살입니다. 우리반에서 제일 어립니다.' },
+            { id:28, q:'（图9）4) 学校旁边有很多寄宿家庭，前边是咖啡厅。', options:['학교 옆에 하숙집이 많이 있습니다. 앞에는 커피숍이 있습니다.','학교 옆에 하숙집이 많이 있습니다. 뒤에는 커피숍이 있습니다.','학교 앞에 하숙집이 많이 있습니다. 옆에는 커피숍이 있습니다.','학교 옆에 기숙사가 많이 있습니다. 앞에는 커피숍이 있습니다.'], answer:'학교 옆에 하숙집이 많이 있습니다. 앞에는 커피숍이 있습니다.', trans:'学校旁边有很多寄宿家庭，前边是咖啡厅。', expl:'原图未填，按题意：학교 옆에 하숙집이 많이 있습니다. 앞에는 커피숍이 있습니다.' },
+            { id:29, q:'（图9）5) 上午比下午冷。', options:['오전은 오후보다 춥습니다.','오후는 오전보다 춥습니다.','오전은 오후보다 덥습니다.','오전은 오후보다 시원합니다.'], answer:'오전은 오후보다 춥습니다.', trans:'上午比下午冷。', expl:'按原图答案：오전은 오후보다 춥습니다.' },
+            { id:30, q:'（图11）1) 请来2份烤五花肉和1瓶可乐。', options:['삼겹살 2인분과 콜라 한 병 주세요.','삼겹살 2병과 콜라 한 인분 주세요.','삼겹살 1인분과 콜라 두 병 주세요.','삼겹살 2인분과 콜라 두 병 주세요.'], answer:'삼겹살 2인분과 콜라 한 병 주세요.', trans:'请来2份烤五花肉和1瓶可乐。', expl:'按原图答案：삼겹살 2인분과 콜라 한 병 주세요.' },
+            { id:31, q:'（图11）2) 我很喜欢辣味的食物，但我爸爸妈妈都不喜欢。', options:['저는 매운 음식을 아주 좋아합니다. 그렇지만 부모님은 모두 안 좋아하십니다.','저는 매운 음식을 아주 좋아합니다. 그렇지만 부모님은 모두 좋아하십니다.','저는 단 음식을 아주 좋아합니다. 그렇지만 부모님은 모두 안 좋아하십니다.','저는 매운 음식을 안 좋아합니다. 그렇지만 부모님은 모두 좋아하십니다.'], answer:'저는 매운 음식을 아주 좋아합니다. 그렇지만 부모님은 모두 안 좋아하십니다.', trans:'我很喜欢辣味的食物，但我爸爸妈妈都不喜欢。', expl:'原图未填，按题意：저는 매운 음식을 아주 좋아합니다. 그렇지만 부모님은 모두 안 좋아하십니다.' },
+            { id:32, q:'（图11）3) 韩国菜中我最喜欢吃烤肉。', options:['한국음식 중에서 저는 불고기를 제일 좋아합니다.','한국음식 중에서 저는 김치를 제일 좋아합니다.','한국음식 중에서 저는 불고기를 제일 안 좋아합니다.','중국음식 중에서 저는 불고기를 제일 좋아합니다.'], answer:'한국음식 중에서 저는 불고기를 제일 좋아합니다.', trans:'韩国菜中我最喜欢吃烤肉。', expl:'按原图答案：한국음식 중에서 저는 불고기를 제일 좋아합니다.' },
+            { id:33, q:'（图11）4) 这是韩国拌饭，很好吃，请尝尝。', options:['이것은 한국 비빔밥이에요. 아주 맛있어요. 먹어봐요.','이것은 한국 김치찌개예요. 아주 맛있어요. 먹어봐요.','이것은 한국 비빔밥이에요. 아주 맵습니다. 마셔봐요.','이것은 한국 비빔밥이에요. 아주 맛없어요. 먹어봐요.'], answer:'이것은 한국 비빔밥이에요. 아주 맛있어요. 먹어봐요.', trans:'这是韩国拌饭，很好吃，请尝尝。', expl:'按原图答案：이것은 한국 비빔밥이에요. 아주 맛있어요. 먹어봐요.' },
+            { id:34, q:'（图11）5) 请去主楼203号教室，韩国语课在那里上。', options:['본관 203호 교실에 가세요. 한국어 수업은 거기에서 합니다.','신관 203호 교실에 가세요. 한국어 수업은 거기에서 합니다.','본관 203호 교실에 가세요. 한국어 수업은 여기에서 합니다.','본관 302호 교실에 가세요. 한국어 수업은 거기에서 합니다.'], answer:'본관 203호 교실에 가세요. 한국어 수업은 거기에서 합니다.', trans:'请去主楼203号教室，韩国语课在那里上。', expl:'原图未填，按题意：본관 203호 교실에 가세요. 한국어 수업은 거기에서 합니다.' }
+        ]},
+        { title: '三、请把下面给出的单词连成句子。', questions: [
+            { id:35, q:'1) 저, 대학생, 입니다, 는', options:['저는 대학생입니다.','저는 대학생 입니다가.','대학생은 저입니다.','저 대학생은 입니다.'], answer:'저는 대학생입니다.', trans:'我是大学生。', expl:'按原图答案：저는 대학생입니다.' },
+            { id:36, q:'2) 입니다, 웨이링, 는, 저', options:['저는 웨이링입니다','저는 웨이링 입니다가.','웨이링은 저입니다.','저 웨이링은 입니다.'], answer:'저는 웨이링입니다', trans:'我是魏玲。', expl:'按原图答案：저는 웨이링입니다' },
+            { id:37, q:'3) 우리, 이분, 의, 은, 입니다, 선생님', options:['이분은 우리의 선생님입니다.','이분은 선생님의 우리입니다.','우리의 이분은 선생님입니다.','이분의 우리는 선생님입니다.'], answer:'이분은 우리의 선생님입니다.', trans:'这位是我们的老师。', expl:'按原图答案：이분은 우리의 선생님입니다.' },
+            { id:38, q:'4) 도, 동생, 다닙니다, 산동대학교, 에', options:['동생도 산동대학교에 다닙니다.','동생은 산동대학교도 다닙니다.','산동대학교에 동생도 다닙니다.','동생도 다닙니다 산동대학교에.'], answer:'동생도 산동대학교에 다닙니다.', trans:'弟弟也上山东大学。', expl:'按原图答案：동생도 산동대학교에 다닙니다.' },
+            { id:39, q:'5) 시드니대학교, 입니까, 헤럴드, 호주, 의, 는, 학생', options:['헤럴드는 호주 시드니대학교의 학생입니까?','헤럴드는 호주 시드니대학교 학생의 입니까?','헤럴드의 호주는 시드니대학교 학생입니까?','호주 시드니대학교는 헤럴드의 학생입니까?'], answer:'헤럴드는 호주 시드니대학교의 학생입니까?', trans:'海勒得是澳大利亚悉尼大学的学生吗？', expl:'按原图答案：헤럴드는 호주 시드니대학교의 학생입니까?' },
+            { id:40, q:'（图5）1) 여기, 성균관대학교, 아니다', options:['여기는 성균관대학교가 아닙니다.','여기는 성균관대학교가 아닙니까.','성균관대학교는 여기가 아닙니다.','여기 성균관대학교는 아닙니다.'], answer:'여기는 성균관대학교가 아닙니다.', trans:'这里不是成均馆大学。', expl:'按原图答案：여기는 성균관대학교가 아닙니다.' },
+            { id:41, q:'（图5）2) 강의실, 301호, 아니다', options:['강의실은 301호가 아닙니다.','301호는 강의실이 아닙니다.','강의실이 301호 아닙니다.','강의실은 아닙니다 301호가.'], answer:'강의실은 301호가 아닙니다.', trans:'教室不是301号。', expl:'按原图答案：강의실은 301호가 아닙니다.' },
+            { id:42, q:'（图5）3) 김지은 씨, 교환학생, 아니다', options:['김지은 씨는 교환학생이 아닙니다.','교환학생은 김지은 씨가 아닙니다.','김지은 씨가 교환학생은 아닙니다.','김지은 씨는 아닙니다 교환학생이.'], answer:'김지은 씨는 교환학생이 아닙니다.', trans:'金知恩不是交换生。', expl:'按原图答案：김지은 씨는 교환학생이 아닙니다.' },
+            { id:43, q:'（图5）4) 저, 유학생, 아니다', options:['저는 유학생이 아닙니다.','유학생은 제가 아닙니다.','저가 유학생은 아닙니다.','저는 아닙니다 유학생이.'], answer:'저는 유학생이 아닙니다.', trans:'我不是留学生。', expl:'按原图答案：저는 유학생이 아닙니다.' },
+            { id:44, q:'（图5）5) 이분, 우리 선생님, 아니다', options:['이분은 우리 선생님이 아닙니다.','우리 선생님은 이분이 아닙니다.','이분이 우리 선생님은 아닙니다.','이분은 아닙니다 우리 선생님이.'], answer:'이분은 우리 선생님이 아닙니다.', trans:'这位不是我们的老师。', expl:'按原图答案：이분은 우리 선생님이 아닙니다.' },
+            { id:45, q:'（图7）1) 저, 오후, 도서관, 공부하다', options:['저는 오후에 도서관에서 공부합니다.','저는 도서관에서 오후에 공부합니다.','저는 오후 도서관에서 공부합니다.','도서관에서 저는 오후에 공부합니다.'], answer:'저는 오후에 도서관에서 공부합니다.', trans:'我下午在图书馆学习。', expl:'按原图答案：저는 오후에 도서관에서 공부합니다.' },
+            { id:46, q:'（图7）2) 오전, 8시, 10시, 한국어 수업, 있다', options:['오전 8시부터 10시까지 한국어 수업이 있습니다.','오전 8시까지 10시부터 한국어 수업이 있습니다.','한국어 수업은 오전 8시부터 10시까지 있습니다.','오전 8시부터 10시까지 수업이 한국어 있습니다.'], answer:'오전 8시부터 10시까지 한국어 수업이 있습니다.', trans:'上午8点到10点有韩国语课。', expl:'按原图答案：오전 8시부터 10시까지 한국어 수업이 있습니다.' },
+            { id:47, q:'（图7）3) 헤럴드, 카오리, 같이, 교실, 가다', options:['헤럴드는 카오리와 같이 교실에 갑니다.','헤럴드는 카오리와 교실에 같이 갑니다.','카오리와 헤럴드는 교실에 같이 갑니다.','헤럴드는 같이 카오리와 교실에 갑니다.'], answer:'헤럴드는 카오리와 같이 교실에 갑니다.', trans:'海勒得和香织一起去教室。', expl:'按原图答案：헤럴드는 카오리와 같이 교실에 갑니다.' },
+            { id:48, q:'（图7）4) 여기, 학교, 2시간, 쯤, 걸리다', options:['여기에서 학교까지 2시간쯤 걸립니다.','여기에서 학교까지 2시간이 걸립니다.','학교에서 여기까지 2시간쯤 걸립니다.','여기 학교까지 2시간쯤 걸립니다.'], answer:'여기에서 학교까지 2시간쯤 걸립니다.', trans:'从这里到学校大约需要2小时。', expl:'按原图答案：여기에서 학교까지 2시간쯤 걸립니다.' },
+            { id:49, q:'（图7）5) 한국어 수업, 몇, 시, 시작하다', options:['한국어 수업은 몇 시부터 시작합니까?','한국어 수업은 몇 시에 시작합니까?','한국어 수업이 몇 시부터 시작합니까?','몇 시부터 한국어 수업은 시작합니까?'], answer:'한국어 수업은 몇 시부터 시작합니까?', trans:'韩国语课从几点开始？', expl:'按原图答案：한국어 수업은 몇 시부터 시작합니까?' },
+            { id:50, q:'（图10）1) 저, 맵다, 음식, 안, 먹다', options:['저는 매운 음식을 안 먹어요.','저는 음식을 매운 안 먹어요.','저는 안 매운 음식을 먹어요.','저는 매운 음식 안을 먹어요.'], answer:'저는 매운 음식을 안 먹어요.', trans:'我不吃辣的食物。', expl:'按原图答案：저는 매운 음식을 안 먹어요.' },
+            { id:51, q:'（图10）2) 양메이 씨, 잡채, 먹어 보다', options:['양메이 씨가 잡채를 먹어 봤어요.','양메이 씨가 잡채를 먹어 봐요.','양메이 씨는 잡채를 먹어 봤어요.','양메이 씨가 잡채 먹어 봤어요.'], answer:'양메이 씨가 잡채를 먹어 봤어요.', trans:'杨梅尝了杂菜。', expl:'按原图答案：양메이 씨가 잡채를 먹어 봤어요.' },
+            { id:52, q:'（图10）3) 중국 음식, 맛있다, 것, 많다', options:['중국 음식 중에서 맛있는 것이 많아요.','중국 음식에서 맛있는 것이 많아요.','중국 음식 중에서 맛있는 것을 많아요.','중국 음식 중 맛있는 것이 많아요.'], answer:'중국 음식 중에서 맛있는 것이 많아요.', trans:'中国菜中好吃的东西很多。', expl:'按原图答案：중국 음식 중에서 맛있는 것이 많아요.' },
+            { id:53, q:'（图10）4) 언니, 김치찌개, 2인분, 콜라, 2병, 주다', options:['언니, 김치찌개 2인분과 콜라 2병 주세요.','언니, 김치찌개 2병과 콜라 2인분 주세요.','언니, 김치찌개 2인분과 콜라 2병 주다.','언니, 김치찌개 2인분 콜라 2병 주세요.'], answer:'언니, 김치찌개 2인분과 콜라 2병 주세요.', trans:'姐姐，请给我2份泡菜汤和2瓶可乐。', expl:'按原图答案：언니, 김치찌개 2인분과 콜라 2병 주세요.' },
+            { id:54, q:'（图10）5) 한국 음식, 중, 비빔밥, 제일, 잘, 먹다', options:['한국 음식 중에서 비빔밥을 제일 잘 먹어요.','한국 음식 중에서 비빔밥을 제일 많이 먹어요.','한국 음식 중 비빔밥을 제일 잘 먹어요.','한국 음식 중에서 비빔밥이 제일 잘 먹어요.'], answer:'한국 음식 중에서 비빔밥을 제일 잘 먹어요.', trans:'韩国菜中我最喜欢吃拌饭。', expl:'按原图答案：한국 음식 중에서 비빔밥을 제일 잘 먹어요.' }
+        ]}
+    ];
+    function transRenderQuiz() {
+        const form = document.getElementById('transQuizForm');
+        let html = '';
+        transSections.forEach(sec => {
+            html += `<h2 class="section-title">${sec.title}</h2>`;
+            sec.questions.forEach(q => {
+                html += `<div class="question-item" id="trans-q${q.id}">
+                    <p><strong>${q.q.replace(/\n/g, '<br>')}</strong></p>
+                    <div class="options-list">`;
+                q.options.forEach(opt => {
+                    html += `<label class="option-item"><input type="radio" name="trans-q${q.id}" value="${opt.replace(/"/g,'&quot;')}"> ${opt}</label>`;
+                });
+                html += `</div>
+                    <div class="result-box" id="trans-res${q.id}"></div>
+                    <div class="trans-expl" id="trans-exp${q.id}">
+                        <strong>【正确答案】</strong>${q.answer}<br>
+                        <strong>【中文翻译/原句】</strong>${q.trans}<br>
+                        <strong>【解析】</strong>${q.expl}
+                    </div>
+                </div>`;
+            });
+        });
+        form.innerHTML = html;
+    }
+    function transSubmitQuiz() {
+        let score = 0;
+        let total = 0;
+        transSections.forEach(sec => {
+            sec.questions.forEach(q => {
+                total++;
+                const selected = document.querySelector(`input[name="trans-q${q.id}"]:checked`);
+                const resDiv = document.getElementById(`trans-res${q.id}`);
+                const expDiv = document.getElementById(`trans-exp${q.id}`);
+                const labels = document.querySelectorAll(`#trans-q${q.id} .option-item`);
+                labels.forEach(l => l.classList.remove('correct-answer','wrong-answer'));
+                const userAns = selected ? selected.value : null;
+                if (userAns === q.answer) {
+                    score++;
+                    resDiv.className = 'result-box correct';
+                    resDiv.innerHTML = '✅ 回答正确！';
+                } else {
+                    resDiv.className = 'result-box wrong';
+                    resDiv.innerHTML = `❌ 回答错误。你选了：${userAns || '未作答'}，正确答案：${q.answer}`;
+                }
+                resDiv.style.display = 'block';
+                labels.forEach(label => {
+                    const val = label.querySelector('input').value;
+                    if (val === q.answer) label.classList.add('correct-answer');
+                    if (userAns && val === userAns && userAns !== q.answer) label.classList.add('wrong-answer');
+                });
+                expDiv.style.display = 'block';
+            });
+        });
+        const scoreArea = document.getElementById('transScoreArea');
+        scoreArea.className = 'score-area correct';
+        scoreArea.innerHTML = `🎯 得分：${score} / ${total}`;
+        scoreArea.style.display = 'block';
+        scoreArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // 5. 初始化
+    window.addEventListener('load', function() {
+        pronInitQuiz();
+        particleRenderQuiz();
+        bookRenderQuiz();
+        transRenderQuiz();
+    });
+</script>
+</body>
+</html>
